@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Hockey IQ Challenge - Test your hockey knowledge with trivia from NHL, KHL, SHL, and more!">
+    <title>Hockey IQ Challenge - Powered by Hockey Conexus</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="container">
+                <h1 class="logo">🏒 Hockey IQ Challenge</h1>
+                <p class="tagline">Test Your Hockey Knowledge</p>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="container">
+            <!-- Welcome Screen -->
+            <section id="welcome-screen" class="screen active">
+                <div class="welcome-card">
+                    <h2>Welcome to Hockey IQ Challenge!</h2>
+                    <p>Test your hockey knowledge with trivia from leagues around the world.</p>
+
+                    <div class="form-group">
+                        <label for="username">Your Name:</label>
+                        <input type="text" id="username" placeholder="Enter your name" maxlength="20" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="country">Country/Region:</label>
+                        <select id="country">
+                            <option value="USA">🇺🇸 United States</option>
+                            <option value="Canada">🇨🇦 Canada</option>
+                            <option value="Russia">🇷🇺 Russia</option>
+                            <option value="Sweden">🇸🇪 Sweden</option>
+                            <option value="Finland">🇫🇮 Finland</option>
+                            <option value="Switzerland">🇨🇭 Switzerland</option>
+                            <option value="Czech Republic">🇨🇿 Czech Republic</option>
+                            <option value="Slovakia">🇸🇰 Slovakia</option>
+                            <option value="Germany">🇩🇪 Germany</option>
+                            <option value="Other">🌍 Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="difficulty">Difficulty Level:</label>
+                        <div class="difficulty-buttons">
+                            <button class="difficulty-btn active" data-difficulty="rookie">
+                                <span class="diff-icon">⭐</span>
+                                <span class="diff-name">Rookie</span>
+                            </button>
+                            <button class="difficulty-btn" data-difficulty="pro">
+                                <span class="diff-icon">⭐⭐</span>
+                                <span class="diff-name">Pro</span>
+                            </button>
+                            <button class="difficulty-btn" data-difficulty="legend">
+                                <span class="diff-icon">⭐⭐⭐</span>
+                                <span class="diff-name">Legend</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Category:</label>
+                        <select id="category">
+                            <option value="nhl">NHL (North America)</option>
+                            <option value="khl">KHL (Russia)</option>
+                            <option value="shl">SHL (Sweden)</option>
+                            <option value="liiga">Liiga (Finland)</option>
+                            <option value="nla">NLA (Switzerland)</option>
+                            <option value="history">General Hockey History</option>
+                            <option value="stats">Player Stats & Records</option>
+                        </select>
+                    </div>
+
+                    <button id="start-quiz-btn" class="btn btn-primary btn-lg">Start Quiz</button>
+                    <button id="view-leaderboard-btn" class="btn btn-secondary">View Leaderboard</button>
+                </div>
+            </section>
+
+            <!-- Quiz Screen -->
+            <section id="quiz-screen" class="screen">
+                <div class="quiz-header">
+                    <div class="quiz-progress">
+                        <span id="question-number">Question 1/10</span>
+                        <span id="streak-display" class="streak">🔥 Streak: 0</span>
+                    </div>
+                    <div class="quiz-stats">
+                        <div class="stat">
+                            <span class="stat-label">Score:</span>
+                            <span id="current-score" class="stat-value">0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Time:</span>
+                            <span id="timer" class="stat-value timer">15</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quiz-card">
+                    <h3 id="question-text" class="question-text"></h3>
+                    <div id="answers-container" class="answers-container"></div>
+                </div>
+
+                <div id="feedback-container" class="feedback-container hidden"></div>
+            </section>
+
+            <!-- Results Screen -->
+            <section id="results-screen" class="screen">
+                <div class="results-card">
+                    <h2>Quiz Complete! 🎉</h2>
+
+                    <div class="final-score">
+                        <div class="score-display">
+                            <span class="score-label">Your Score</span>
+                            <span id="final-score" class="score-value">0</span>
+                        </div>
+                    </div>
+
+                    <div class="results-stats">
+                        <div class="result-stat">
+                            <span class="stat-icon">✓</span>
+                            <span id="correct-answers">0</span>
+                            <span class="stat-text">Correct</span>
+                        </div>
+                        <div class="result-stat">
+                            <span class="stat-icon">✗</span>
+                            <span id="wrong-answers">0</span>
+                            <span class="stat-text">Wrong</span>
+                        </div>
+                        <div class="result-stat">
+                            <span class="stat-icon">🔥</span>
+                            <span id="best-streak">0</span>
+                            <span class="stat-text">Best Streak</span>
+                        </div>
+                    </div>
+
+                    <div id="leaderboard-position" class="leaderboard-position hidden"></div>
+
+                    <div class="results-actions">
+                        <button id="share-results-btn" class="btn btn-primary">Share Results</button>
+                        <button id="play-again-btn" class="btn btn-secondary">Play Again</button>
+                        <button id="view-leaderboard-from-results-btn" class="btn btn-secondary">View Leaderboard</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Leaderboard Screen -->
+            <section id="leaderboard-screen" class="screen">
+                <div class="leaderboard-card">
+                    <h2>🏆 Global Leaderboard</h2>
+
+                    <div class="leaderboard-filters">
+                        <div class="filter-group">
+                            <label>Time Period:</label>
+                            <select id="time-filter">
+                                <option value="all-time">All-Time</option>
+                                <option value="today">Today</option>
+                                <option value="week">This Week</option>
+                                <option value="month">This Month</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Difficulty:</label>
+                            <select id="difficulty-filter">
+                                <option value="all">All Levels</option>
+                                <option value="rookie">Rookie</option>
+                                <option value="pro">Pro</option>
+                                <option value="legend">Legend</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="leaderboard-list" class="leaderboard-list"></div>
+
+                    <button id="back-to-menu-btn" class="btn btn-secondary">Back to Menu</button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="container">
+                <p class="powered-by">Powered by <a href="https://hockeyconexus.com" target="_blank" rel="noopener">Hockey Conexus</a></p>
+                <p class="footer-links">
+                    <a href="https://hockeyconexus.com" target="_blank" rel="noopener">Visit Hockey Conexus Directory</a>
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Scripts -->
+    <script src="js/questions.js"></script>
+    <script src="js/leaderboard.js"></script>
+    <script src="js/quiz.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
