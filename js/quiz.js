@@ -15,12 +15,20 @@ class QuizEngine {
         this.category = 'nhl';
         this.isAnswered = false;
         this.questionStartTime = null;
+        this.streakBonusesAwarded = [];
 
         // Scoring configuration
         this.scoring = {
             rookie: { base: 100, timeBonus: 5 },
             pro: { base: 200, timeBonus: 10 },
             legend: { base: 300, timeBonus: 15 }
+        };
+
+        // Streak bonus configuration
+        this.streakBonuses = {
+            3: { points: 50, message: 'Hot Streak!' },
+            5: { points: 100, message: 'On Fire!' },
+            7: { points: 200, message: 'Legend!' }
         };
     }
 
@@ -34,6 +42,7 @@ class QuizEngine {
         this.wrongAnswers = 0;
         this.streak = 0;
         this.bestStreak = 0;
+        this.streakBonusesAwarded = [];
 
         // Get random questions based on filters
         this.questions = getRandomQuestions(questionCount, {
@@ -78,6 +87,14 @@ class QuizEngine {
         document.getElementById('question-number').textContent =
             `Question ${this.currentQuestionIndex + 1}/${this.questions.length}`;
 
+        // Update progress bar
+        if (window.effectsManager) {
+            window.effectsManager.updateProgressBar(
+                this.currentQuestionIndex,
+                this.questions.length
+            );
+        }
+
         // Update question text
         document.getElementById('question-text').textContent = question.question;
 
@@ -86,6 +103,11 @@ class QuizEngine {
 
         // Update streak
         document.getElementById('streak-display').textContent = `🔥 Streak: ${this.streak}`;
+
+        // Update streak badge
+        if (window.effectsManager) {
+            window.effectsManager.showStreakBadge(this.streak);
+        }
 
         // Clear and populate answers
         const answersContainer = document.getElementById('answers-container');
@@ -156,6 +178,9 @@ class QuizEngine {
         const timeTaken = Math.floor((Date.now() - this.questionStartTime) / 1000);
         const timeBonus = Math.max(0, this.timeLeft);
 
+        // Store old score for animation
+        const oldScore = this.score;
+
         // Update stats
         if (isCorrect) {
             this.correctAnswers++;
@@ -166,9 +191,35 @@ class QuizEngine {
             const basePoints = this.scoring[this.difficulty].base;
             const bonusPoints = timeBonus * this.scoring[this.difficulty].timeBonus;
             this.score += basePoints + bonusPoints;
+
+            // Visual effects
+            if (window.effectsManager) {
+                window.effectsManager.createConfetti();
+                window.effectsManager.playSound('correct');
+            }
+
+            // Check for streak bonuses
+            this.checkStreakBonus();
         } else {
             this.wrongAnswers++;
             this.streak = 0;
+
+            // Visual effects
+            if (window.effectsManager) {
+                const quizCard = document.querySelector('.quiz-card');
+                if (quizCard) {
+                    window.effectsManager.shakeElement(quizCard);
+                }
+                window.effectsManager.playSound('wrong');
+            }
+        }
+
+        // Animate score counter
+        const scoreElement = document.getElementById('current-score');
+        if (window.effectsManager && scoreElement) {
+            window.effectsManager.animateScore(scoreElement, oldScore, this.score);
+        } else if (scoreElement) {
+            scoreElement.textContent = this.score;
         }
 
         // Update UI
@@ -249,6 +300,33 @@ class QuizEngine {
         });
     }
 
+    // Check and award streak bonuses
+    checkStreakBonus() {
+        // Check if we've reached a streak milestone
+        if (this.streakBonuses[this.streak] && !this.streakBonusesAwarded.includes(this.streak)) {
+            const bonus = this.streakBonuses[this.streak];
+            const oldScore = this.score;
+            this.score += bonus.points;
+
+            // Mark this bonus as awarded
+            this.streakBonusesAwarded.push(this.streak);
+
+            // Show bonus popup and effects
+            if (window.effectsManager) {
+                setTimeout(() => {
+                    window.effectsManager.showBonusPopup(bonus.points, bonus.message);
+                    window.effectsManager.playSound('levelup');
+
+                    // Animate score
+                    const scoreElement = document.getElementById('current-score');
+                    if (scoreElement) {
+                        window.effectsManager.animateScore(scoreElement, oldScore, this.score, 800);
+                    }
+                }, 500);
+            }
+        }
+    }
+
     // Move to next question
     nextQuestion() {
         this.currentQuestionIndex++;
@@ -264,6 +342,30 @@ class QuizEngine {
     endQuiz() {
         this.stopTimer();
 
+        // Check for perfect round (10/10) and apply 2x multiplier
+        const isPerfectRound = this.correctAnswers === this.questions.length && this.questions.length === 10;
+
+        if (isPerfectRound) {
+            // Show celebration before doubling score
+            if (window.effectsManager) {
+                window.effectsManager.showPerfectRoundCelebration();
+            }
+
+            // Double the score
+            setTimeout(() => {
+                this.score *= 2;
+
+                // Save to leaderboard with doubled score
+                this.saveAndShowResults();
+            }, 2000);
+        } else {
+            // Save and show results immediately
+            this.saveAndShowResults();
+        }
+    }
+
+    // Save results and show results screen
+    saveAndShowResults() {
         // Save to leaderboard
         const playerData = {
             username: localStorage.getItem('hiq_username') || 'Anonymous',
